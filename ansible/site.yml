@@ -1,0 +1,25 @@
+---
+- name: Configure web server
+  hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Install index page
+      ansible.builtin.copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        mode: "0644"
+    - name: Enable nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+    - name: Check HTTP
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        status_code: 200
